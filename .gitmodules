@@ -1,0 +1,3 @@
+[submodule "src/scene_edited_vggt/vggt"]
+	path = src/scene_edited_vggt/vggt
+	url = https://github.com/facebookresearch/vggt
