@@ -8,9 +8,9 @@ import gc
 import torch
 import numpy as np
 
-import vggt.models.vggt as vggt_models
-import vggt.utils.load_fn as utils_load_fn
-import vggt.utils.pose_enc as utils_pose_enc
+from .vggt.vggt.models import vggt as vggt_models
+from .vggt.vggt.utils import load_fn as utils_load_fn
+from .vggt.vggt.utils import pose_enc as utils_pose_enc
 
 _model = None
 _device = "cuda"
@@ -53,10 +53,14 @@ def load_and_preprocess_image(files):
 
 def get_reconstruction_from_image_files(files):
 
+    images = load_and_preprocess_image(files)
+    return get_reconstruction_from_images(images)
+
+
+def get_reconstruction_from_images(images):
+
     global _dtype
     model = _get_model()
-
-    images = load_and_preprocess_image(files)
 
     with torch.no_grad(), torch.cuda.amp.autocast(dtype=_dtype):
         results = model(images)
