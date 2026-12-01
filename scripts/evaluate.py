@@ -18,12 +18,7 @@ def chunkify(n, size):
         yield np.arange(start, end)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--scene-id", required=True)
-    parser.add_argument("--scene-version", required=True)
-    parser.add_argument("--output", required=True)
-    args = parser.parse_args()
+def main(args):
 
     origin_scene = scene_db.OriginalScene(args.scene_id)
     edited_scene = scene_db.EditedScene(args.scene_id, args.scene_version)
@@ -48,10 +43,15 @@ def main():
 
         for i in I:
             point_map = edited_scene.get_a_point_map(
-                0, i, edited_scene.pcd_xyz, other_camera_sequences=cam_seq
+                0,
+                i,
+                edited_scene.pcd_xyz,
+                other_camera_sequences=cam_seq,
             )
             change_map = edited_scene.get_a_change_map(
-                0, i, other_camera_sequences=cam_seq
+                0,
+                i,
+                other_camera_sequences=cam_seq,
             )
             point_maps.append(point_map)
             change_maps.append(change_map)
@@ -62,9 +62,8 @@ def main():
         if not np.any(change_maps):
             continue
 
-        results = scene_edited_vggt.get_reconstruction_from_image_files(
-            sub_img_files
-        )
+        func = scene_edited_vggt.get_reconstruction_from_image_files
+        results = func(sub_img_files)
 
         points = results["dense_pts3d"].reshape(-1, 3)
         confs = results["dense_confs"].reshape(-1)
@@ -117,4 +116,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scene-id", required=True)
+    parser.add_argument("--scene-version", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    main(args)
